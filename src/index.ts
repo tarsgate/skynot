@@ -671,6 +671,63 @@ async function installGithubCliFromTarball(
     console.log(`Installed GitHub CLI at ${GH_BINARY_PATH}.`);
 }
 
+async function loginToGithubCli(token: string): Promise<void> {
+    // The sudoers entry is already installed. Use stdin for the token, not
+    // sudo's password prompt, a shell command, or a launcher environment export.
+    await runCommand(
+        "sudo",
+        [
+            "-n",
+            "-H",
+            "-u",
+            AGENT_USER,
+            "--",
+            "env",
+            "-u",
+            "GH_TOKEN",
+            "-u",
+            "GITHUB_TOKEN",
+            "-u",
+            "GH_CONFIG_DIR",
+            "-u",
+            "XDG_CONFIG_HOME",
+            "GH_PROMPT_DISABLED=1",
+            GH_BINARY_PATH,
+            "auth",
+            "login",
+            "--hostname",
+            "github.com",
+            "--git-protocol",
+            "https",
+            "--with-token",
+        ],
+        {
+            cwd: "/tmp",
+            onSpawn: (child) => {
+                // sudo or gh may exit before reading stdin; report that via the
+                // command's exit status instead of an unhandled pipe error.
+                child.stdin.on("error", () => {});
+                child.stdin.end(`${token}\n`);
+                child.stdout.resume();
+                child.stderr.resume();
+            },
+            onError: (_child, code) =>
+                new Error(
+                    `GitHub CLI login for '${AGENT_USER}' failed (exit code ${code}). ` +
+                        "Check that your token is valid and has the permissions required by gh auth login."
+                ),
+        }
+    );
+    console.log(`GitHub CLI authenticated for '${AGENT_USER}'.`);
+}
+
+async function configureGithubGitAuthentication(): Promise<void> {
+    // Use gh's credentials for GitHub HTTPS remotes, even outside the launcher.
+    await runAsAgentUser(
+        `${GH_BINARY_PATH} auth setup-git --hostname github.com`
+    );
+}
+
 async function addToAgentUserPath(
     label: string,
     dirExpr: string
@@ -1807,6 +1864,8 @@ async function main() {
     // --token implies the agent will need the GitHub CLI, so install it
     if (opts.token && downloader instanceof Some) {
         await installGithubCliFromTarball(downloader.value, opts.verbose);
+        await loginToGithubCli(opts.token.trim());
+        await configureGithubGitAuthentication();
     }
 
     if (resolvedGitIdentity instanceof Some) {

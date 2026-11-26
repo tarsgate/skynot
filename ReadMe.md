@@ -56,13 +56,14 @@ The following command‑line flags are available:
 |`--git ["id"]`| `-g[i]`| Set git `user.name`/`user.email` for `aidev`. No arg: copies from current user.   |
 |              |        | With arg (e.g. `"Name Surname <user@example.com>"`): uses that instead.           |
 |`--token <tk>`| `-t`   | Set git `user.name`/`user.email` for `aidev` by fetching them from GitHub's API.  |
-|              |        | Alternative to `--git` and `--ssh` (mutually exclusive with both). Token needs    |
+|              |        | Alternative to `--git` and `--ssh` (mutually exclusive with both). Token* needs   |
 |              |        | `user:email` scope to read a private email. Also installs the GitHub CLI (`gh`)   |
-|              |        | for the `aidev` user (at `~aidev/gh/bin/gh`, added to its `$PATH`).              |
+|              |        | for `aidev`, signs in with the token, and configures Git to use `gh` credentials  |
+|              |        | for GitHub HTTPS URLs.                                                            |
 |`--npm`       | `-n`   | Install Pi using npm instead of tarball (likely to be slower though).             |
 |`--paranoid`  | `-p`   | Refrain from caching the sudo password; ask for it every time it is needed.       |
 |`--ssh`       | `-s`   | Copy SSH keys to the `aidev` user for git+ssh (& add GitHub to `known_hosts`).    |
-|`--update`    | `-u`   | Trash* any existing install of Pi and reinstall, to get the latest version.       |
+|`--update`    | `-u`   | Trash** any existing install of Pi and reinstall, to get the latest version.      |
 |`--verbose`   | `-v`   | Show more output from install commands (useful for debugging/low-bandwidth).      |
 |`--version`   | `-V`   | Output the version number.                                                        |
 |`--destroy`   |`--BURN`| Delete the `aidev` user, all its data (in `$HOME`), and the `aiteam` group.       |
@@ -70,7 +71,9 @@ The following command‑line flags are available:
 
 Please note, `-u` would technically not trash or reinstall extensions, as they normally live in a different place (`.pi` subdir under `aidev` user's $HOME, and/or $NPM_CONFIG_PREFIX dir).
 
-\* Yes, when we say "Trash", we mean sending to the properly designated location of the Trash bin of your OS, in case you need to restore it later.
+\* Use a token that meets the [requirements for `gh auth login --with-token`](https://cli.github.com/manual/gh_auth_login) and has access to the repositories and operations you want the agent to use. `gh` stores the credential for `aidev` in a credential store if available, or in its configuration otherwise.
+
+\** Yes, when we say "Trash", we mean sending to the properly designated location of the Trash bin of your OS, in case you need to restore it later.
 
 ## Notes
 
