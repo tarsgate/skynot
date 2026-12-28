@@ -38,7 +38,7 @@ if [ -f package-lock.json ]; then
 fi
 trap 'mv "${backup_files[@]}" . && rmdir "$BACKUP"' EXIT
 npm version --no-git-tag-version "$1"
-if [ "$(node -p "require('./package.json').version")" != "$1" ]; then
+if [ "$(node --print "require('./package.json').version")" != "$1" ]; then
     echo "ERROR: Specify the exact version to record in package.json." >&2
     exit 1
 fi
@@ -80,7 +80,7 @@ fi
 
 # Commit CHANGELOG.md and package.json version bump
 git add CHANGELOG.md package.json
-git commit -m "chore: release $NEXT_TAG"
+git commit --message "chore: release $NEXT_TAG"
 
 # Tag the release commit
 git tag "$NEXT_TAG"
