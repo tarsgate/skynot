@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -o errexit -o nounset -o pipefail
+
+if [[ $# != 1 || ${1:-} != [0-9]* ]]; then
+    echo "Usage: $0 <version> (e.g. $0 0.0.756)" >&2
+    exit 1
+fi
 
 # Make sure we are on master branch and up to date
 CURRENT_BRANCH=$(git branch --show-current)
@@ -16,12 +21,25 @@ fi
 # Dry-run generation of the release notes for the next version
 echo "Generating preview of conventional changelog for next release..."
 
-# Get version from package.json
-PKG_VERSION=$(node -p "require('./package.json').version")
-NEXT_TAG="v$PKG_VERSION"
+NEXT_TAG="v$1"
 
 if git rev-parse "$NEXT_TAG" >/dev/null 2>&1; then
-    echo "ERROR: Tag $NEXT_TAG already exists in git! Did you forget to bump version in package.json?" >&2
+    echo "ERROR: Tag $NEXT_TAG already exists in git!" >&2
+    exit 1
+fi
+
+# Restore npm's changes if the preview fails or the maintainer cancels it.
+BACKUP=$(mktemp -d)
+backup_files=("$BACKUP/package.json")
+cp package.json "$BACKUP/"
+if [ -f package-lock.json ]; then
+    cp package-lock.json "$BACKUP/"
+    backup_files+=("$BACKUP/package-lock.json")
+fi
+trap 'mv "${backup_files[@]}" . && rmdir "$BACKUP"' EXIT
+npm version --no-git-tag-version "$1"
+if [ "$(node -p "require('./package.json').version")" != "$1" ]; then
+    echo "ERROR: Specify the exact version to record in package.json." >&2
     exit 1
 fi
 
@@ -38,6 +56,9 @@ echo "--------------------------------------------------"
 
 echo "Press any key to approve these release notes, write them to CHANGELOG.md, and commit/tag/push... (or Ctrl+C to abort)"
 read -r -n 1 -s
+trap - EXIT
+rm "${backup_files[@]}"
+rmdir "$BACKUP"
 
 # Create CHANGELOG.md if it doesn't exist
 if [ ! -f CHANGELOG.md ]; then
