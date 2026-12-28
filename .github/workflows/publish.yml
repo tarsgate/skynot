@@ -13,11 +13,11 @@ jobs:
       HEAD_TAG: ${{ github.event.workflow_run.head_branch }}
 
     runs-on: ubuntu-latest
+    environment: npmjs.com
 
     permissions:
       contents: write
-
-      # CRITICAL for provenance
+      # NPM Trusted Publishing and provenance
       id-token: write
 
     steps:
@@ -49,11 +49,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '^22.14.0'
 
-      - name: Check NPM version
-        run: npm --version
+      - name: Set up NPM for Trusted Publishing
+        run: |
+          npm install --global 'npm@^11.5.1'
+          npm --version
 
       - name: Install dependencies
         run: npm install
@@ -101,9 +102,8 @@ jobs:
             --title "${{ env.HEAD_TAG }}" \
             --notes-file CHANGELOG_RELEASE.md
 
-      - name: Publish skynot to npm
+      - name: Publish skynot to NPM
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ! npm publish --provenance --access public; then
