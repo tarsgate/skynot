@@ -25,6 +25,7 @@
 * convert changelog .js cfg to .ts ([8cb9190](https://github.com/tarsgate/skynot/commit/8cb919074e2e1bb0eef16162457c45987b175c4f))
 * drop redundant checkDownloader call ([1775ac4](https://github.com/tarsgate/skynot/commit/1775ac49671eebe381891f50ad8573b1eeca2a00))
 * use Option type for downloader instead of undefined ([d016c06](https://github.com/tarsgate/skynot/commit/d016c06162d8592c86db842c74bae3def8309e4f))
+
 ## [0.0.755](https://github.com/tarsgate/skynot/compare/v0.0.753...v0.0.755) (2026-05-27)
 
 ### Improvements
