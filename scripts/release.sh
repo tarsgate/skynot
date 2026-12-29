@@ -49,6 +49,10 @@ TEMP_CHANGELOG=$(mktemp)
 # from that last tag up to HEAD under the name/version declared in package.json, we don't need any
 # temporary tagging or complex parsing hacks. It just works natively!
 NODE_OPTIONS="--import tsx" npx --no-install conventional-changelog --config changelog.config.ts --release-count 1 > "$TEMP_CHANGELOG"
+if [ ! -s "$TEMP_CHANGELOG" ]; then
+    echo "ERROR: No release notes were generated for $NEXT_TAG." >&2
+    exit 1
+fi
 
 echo "--------------------------------------------------"
 cat "$TEMP_CHANGELOG"
