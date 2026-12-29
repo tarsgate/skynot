@@ -67,6 +67,7 @@ fi
 
 # Prepend the new release notes to CHANGELOG.md
 TEMP_FILE=$(mktemp)
+printf '\n' >> "$TEMP_CHANGELOG"
 cat "$TEMP_CHANGELOG" CHANGELOG.md > "$TEMP_FILE"
 mv "$TEMP_FILE" CHANGELOG.md
 
